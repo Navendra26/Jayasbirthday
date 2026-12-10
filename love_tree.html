@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Love Tree ✨🌸</title>
+
+  <!-- Google Fonts: Great Vibes for romantic script, Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070614;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #fff;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .glass-hud {
+      background: rgba(15, 11, 32, 0.48);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .text-glow {
+      text-shadow: 0 2px 18px rgba(255, 77, 121, 0.45), 0 0 30px rgba(253, 230, 138, 0.25);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Viewport Interactive High-DPI Canvas -->
+  <canvas id="loveTreeCanvas"></canvas>
+
+  <!-- Top Controls & Customizable Dedication Banner -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-6 flex flex-col items-center pointer-events-none">
+    <!-- Top Action Bar -->
+    <div class="w-full max-w-5xl flex items-center justify-between gap-2 mb-3 sm:mb-4">
+      <button id="regrowBtn" type="button" onclick="resetAndRegrow()"
+        class="pointer-events-auto glass-hud hover:bg-white/15 active:scale-95 transition-all px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium text-rose-100">
+        <span>🌱</span>
+        <span>Bloom / Regrow</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="editDedicationBtn" type="button" onclick="toggleDedicationModal()"
+          class="pointer-events-auto glass-hud hover:bg-white/15 active:scale-95 transition-all px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-1.5 text-xs sm:text-sm font-medium text-amber-200">
+          <span>✍️</span>
+          <span>Dedicate</span>
+        </button>
+
+        <button id="chimeToggleBtn" type="button" onclick="toggleWindChimes()"
+          class="pointer-events-auto glass-hud hover:bg-white/15 active:scale-95 transition-all px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-1.5 text-xs sm:text-sm font-medium text-rose-100">
+          <span id="chimeIcon">🎐</span>
+          <span id="chimeLabel" class="hidden sm:inline">Wind Chimes</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Poetic Dedication Card -->
+    <div id="dedicationBanner" class="pointer-events-auto glass-hud rounded-2xl sm:rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 max-w-xl w-full text-center animate-float-slow transition-all">
+      <h1 id="dedicationTitle" class="font-script text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-200 to-amber-200 text-glow leading-tight">
+        For Rosy Jaya
+      </h1>
+      <p id="dedicationQuote" class="text-rose-100/90 text-xs sm:text-sm font-light tracking-wide mt-1 leading-relaxed">
+        "Like a tree rooted in twilight and blooming in starlight, every branch of my heart grows toward you."
+      </p>
+    </div>
+  </header>
+
+  <!-- Subtle Bottom Hint Pill -->
+  <footer class="fixed bottom-4 left-0 right-0 z-20 px-4 flex justify-center pointer-events-none">
+    <div class="glass-hud px-4 py-2 rounded-full text-[11px] sm:text-xs text-rose-100/80 flex items-center gap-2 tracking-wide">
+      <span class="inline-block w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+      <span>Tap anywhere on the night sky or meadow to plant a glowing heart seed 💖</span>
+    </div>
+  </footer>
+
+  <!-- Toggleable Dedication Customization Modal -->
+  <div id="dedicationModal" onclick="closeDedicationModal(event)"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div onclick="event.stopPropagation()" class="glass-hud rounded-3xl p-6 sm:p-8 max-w-md w-full text-left border border-white/20">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-script text-3xl sm:text-4xl text-amber-200">Personalize Dedication</h2>
+        <button type="button" onclick="toggleDedicationModal(false)"
+          class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm text-white transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="inputRecipientName" class="block text-xs font-medium text-rose-200 mb-1.5">
+            Beloved's Name / Title
+          </label>
+          <input id="inputRecipientName" type="text" maxlength="42" placeholder="For Rosy Jaya"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-rose-400" />
+        </div>
+
+        <div>
+          <label for="inputRomanticQuote" class="block text-xs font-medium text-rose-200 mb-1.5">
+            Romantic Quote or Dedication Message
+          </label>
+          <textarea id="inputRomanticQuote" rows="3" maxlength="180"
+            placeholder="Write a sweet message from your heart..."
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-rose-400 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <button type="button" onclick="saveDedication()"
+            class="flex-1 py-3 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-semibold text-sm shadow-lg shadow-rose-500/30 hover:scale-[1.02] active:scale-95 transition">
+            Save & Bloom 💖
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * THE LOVE TREE — Procedural Botanical & Romantic Particle Engine
+     * =========================================================================
+     */
+
+    const canvas = document.getElementById('loveTreeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Color Palette: Crimson, Rose Pink, Blush, Warm Gold
+    const HEART_PALETTE = [
+      { fill: '#ff2a5f', glow: 'rgba(255, 42, 95, 0.55)' },   // Deep Crimson
+      { fill: '#ff5c8a', glow: 'rgba(255, 92, 138, 0.50)' },  // Vibrant Rose Pink
+      { fill: '#ff9ebb', glow: 'rgba(255, 158, 187, 0.45)' }, // Soft Blush
+      { fill: '#ffc2d4', glow: 'rgba(255, 194, 212, 0.45)' }, // Cherry Blossom Petal
+      { fill: '#ffd166', glow: 'rgba(255, 209, 102, 0.60)' }, // Warm Gold Accent
+    ];
+
+    // Simulation Collections
+    let stars = [];
+    let fireflies = [];
+    let branches = [];
+    let canopyHearts = [];
+    let fallingPetals = [];
+    let plantedSeeds = [];
+    let burstParticles = [];
+
+    // Tree Growth State
+    let treeState = {
+      phase: 'seed', // 'seed' -> 'growing' -> 'bloomed'
+      seedY: 0,
+      targetGroundY: 0,
+      seedScale: 0,
+      seedPulse: 0,
+      growthStartTime: 0,
+      maxDepth: 8,
+      baseX: 0,
+      baseY: 0,
+      windTime: 0,
+      canopyTips: []
+    };
+
+    // =========================================================================
+    // 1. HIGH-DPI RESPONSIVE CANVAS SCALING
+    // =========================================================================
+    function resizeCanvas() {
+      const prevWidth = width || window.innerWidth;
+      const prevHeight = height || window.innerHeight;
+
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Re-anchor ground and rebuild/reposition ambient elements cleanly
+      const newBaseX = width * 0.5;
+      const newBaseY = height * 0.87;
+
+      if (branches.length > 0 && prevWidth > 0 && prevHeight > 0) {
+        const dx = newBaseX - treeState.baseX;
+        const dy = newBaseY - treeState.baseY;
+        shiftTreeCoordinates(dx, dy);
+      }
+
+      treeState.baseX = newBaseX;
+      treeState.baseY = newBaseY;
+      treeState.targetGroundY = newBaseY;
+
+      initStars();
+      initFireflies();
+    }
+
+    function shiftTreeCoordinates(dx, dy) {
+      for (const b of branches) {
+        b.x0 += dx; b.y0 += dy;
+        b.cx += dx; b.cy += dy;
+        b.x1 += dx; b.y1 += dy;
+      }
+      for (const h of canopyHearts) {
+        h.homeX += dx;
+        h.homeY += dy;
+      }
+      for (const tip of treeState.canopyTips) {
+        tip.x += dx;
+        tip.y += dy;
+      }
+    }
+
+    // =========================================================================
+    // 2. TWILIGHT STARFIELD & GLOWING FIREFLIES
+    // =========================================================================
+    function initStars() {
+      stars = [];
+      const count = Math.min(140, Math.floor((width * height) / 8500));
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * (height * 0.84),
+          radius: Math.random() * 1.6 + 0.3,
+          alpha: Math.random() * 0.8 + 0.2,
+          twinkleSpeed: Math.random() * 0.025 + 0.008,
+          phase: Math.random() * Math.PI * 2,
+          isGold: Math.random() < 0.28
+        });
+      }
+    }
+
+    function initFireflies() {
+      fireflies = [];
+      const count = Math.min(34, Math.max(16, Math.floor(width / 38)));
+      for (let i = 0; i < count; i++) {
+        fireflies.push({
+          x: Math.random() * width,
+          y: height * (0.25 + Math.random() * 0.65),
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.35,
+          radius: Math.random() * 2.2 + 1.2,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.03 + 0.015,
+          isRose: Math.random() < 0.35
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL ORGANIC LOVE TREE GENERATOR
+    // =========================================================================
+    function buildLoveTree() {
+      branches = [];
+      canopyHearts = [];
+      treeState.canopyTips = [];
+
+      const baseX = width * 0.5;
+      const baseY = height * 0.87;
+      treeState.baseX = baseX;
+      treeState.baseY = baseY;
+      treeState.targetGroundY = baseY;
+      treeState.seedY = baseY;
+      treeState.seedScale = 0.1;
+      treeState.phase = 'seed';
+      treeState.growthStartTime = performance.now();
+
+      // Responsive trunk height & thickness so it looks balanced on mobile & desktop
+      const minDim = Math.min(width, height);
+      const trunkLength = Math.max(95, Math.min(height * 0.23, minDim * 0.30));
+      const trunkWidth = Math.max(11, Math.min(22, minDim * 0.028));
+      const maxDepth = width < 520 ? 7 : 8;
+      treeState.maxDepth = maxDepth;
+
+      // Subtle graceful S-curve trunk + surface roots
+      generateRoots(baseX, baseY, trunkWidth);
+      generateBranch(
+        baseX,
+        baseY,
+        -Math.PI / 2 + (Math.random() - 0.5) * 0.06,
+        trunkLength,
+        trunkWidth,
+        0,
+        maxDepth,
+        0
+      );
+    }
+
+    function generateRoots(baseX, baseY, trunkWidth) {
+      const rootAngles = [-2.55, -2.15, -0.95, -0.55];
+      rootAngles.forEach((ang, i) => {
+        const len = trunkWidth * (1.5 + (i % 2) * 0.6);
+        const x1 = baseX + Math.cos(ang + Math.PI) * len;
+        const y1 = baseY + Math.abs(Math.sin(ang)) * (len * 0.32);
+        const cx = (baseX + x1) * 0.5;
+        const cy = baseY - 2;
+        branches.push({
+          x0: baseX, y0: baseY,
+          cx, cy,
+          x1, y1,
+          w0: trunkWidth * 0.42,
+          w1: 1.5,
+          depth: 0,
+          delay: 120 + i * 60,
+          duration: 500,
+          swayFactor: 0
+        });
+      });
+    }
+
+    function generateBranch(x0, y0, angle, length, widthStart, depth, maxDepth, delay) {
+      // Graceful organic curve control point
+      const curveDirection = (depth % 2 === 0 ? 1 : -1) * (0.14 + Math.random() * 0.1);
+      const endX = x0 + Math.cos(angle) * length;
+      const endY = y0 + Math.sin(angle) * length;
+
+      const midX = (x0 + endX) * 0.5;
+      const midY = (y0 + endY) * 0.5;
+      const perpAngle = angle + Math.PI / 2;
+      const cx = midX + Math.cos(perpAngle) * (length * curveDirection);
+      const cy = midY + Math.sin(perpAngle) * (length * curveDirection);
+
+      const widthEnd = Math.max(1.2, widthStart * 0.67);
+      const duration = Math.max(260, 560 - depth * 35);
+
+      branches.push({
+        x0, y0,
+        cx, cy,
+        x1: endX, y1: endY,
+        w0: widthStart,
+        w1: widthEnd,
+        depth,
+        delay,
+        duration,
+        swayFactor: Math.pow(depth / maxDepth, 1.55)
+      });
+
+      // Spawn lush layered heart leaves & blossoms on upper branches
+      if (depth >= 3) {
+        treeState.canopyTips.push({ x: endX, y: endY, swayFactor: Math.pow(depth / maxDepth, 1.5) });
+
+        const clusterCount = depth >= maxDepth - 1 ? 6 : 3;
+        for (let i = 0; i < clusterCount; i++) {
+          const spreadRadius = (depth === maxDepth ? 24 : 16) * (0.5 + Math.random() * 0.8);
+          const theta = Math.random() * Math.PI * 2;
+          const hx = endX + Math.cos(theta) * spreadRadius;
+          const hy = endY + Math.sin(theta) * spreadRadius * 0.82;
+
+          const palette = HEART_PALETTE[Math.floor(Math.random() * HEART_PALETTE.length)];
+          const targetSize = (depth === maxDepth ? 7.5 : 6) + Math.random() * 6.5;
+
+          canopyHearts.push({
+            homeX: hx,
+            homeY: hy,
+            size: targetSize,
+            currentScale: 0,
+            rotation: (Math.random() - 0.5) * 0.85,
+            color: palette.fill,
+            glow: palette.glow,
+            delay: delay + duration * 0.75 + Math.random() * 350,
+            swayFactor: Math.pow(depth / maxDepth, 1.45),
+            phase: Math.random() * Math.PI * 2,
+            isBlossom: Math.random() < 0.22
+          });
+        }
+      }
+
+      if (depth >= maxDepth) return;
+
+      const nextDelay = delay + duration * 0.68;
+      const spread = 0.36 + Math.random() * 0.16;
+      const shrink = 0.74 + Math.random() * 0.08;
+
+      // Left & Right primary child branches
+      generateBranch(
+        endX, endY,
+        angle - spread + (Math.random() - 0.5) * 0.08,
+        length * shrink,
+        widthEnd,
+        depth + 1,
+        maxDepth,
+        nextDelay
+      );
+
+      generateBranch(
+        endX, endY,
+        angle + spread + (Math.random() - 0.5) * 0.08,
+        length * shrink,
+        widthEnd,
+        depth + 1,
+        maxDepth,
+        nextDelay + 45
+      );
+
+      // Occasional central crown branch for fuller heart-shaped canopy silhouette
+      if (depth >= 1 && depth <= 3 && Math.random() < 0.58) {
+        generateBranch(
+          endX, endY,
+          angle + (Math.random() - 0.5) * 0.18,
+          length * (shrink * 0.92),
+          widthEnd * 0.85,
+          depth + 1,
+          maxDepth,
+          nextDelay + 90
+        );
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE HEART SEED PLANTING & FALLING PETALS
+    // =========================================================================
+    function plantHeartSeed(x, y) {
+      playChimeNote(523.25 + Math.random() * 320, 0.35);
+
+      const palette = HEART_PALETTE[Math.floor(Math.random() * HEART_PALETTE.length)];
+
+      // Create immediate sparkle ripple at click/tap point
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.2;
+        const spd = 1.2 + Math.random() * 2.4;
+        burstParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: 0.022 + Math.random() * 0.015,
+          size: 2.5 + Math.random() * 2.5,
+          color: palette.fill
+        });
+      }
+
+      // Pick a target spot on the tree canopy for the glowing seed to float up and bloom
+      let targetX = treeState.baseX + (Math.random() - 0.5) * Math.min(240, width * 0.55);
+      let targetY = treeState.baseY - Math.min(260, height * 0.42) + (Math.random() - 0.5) * 90;
+
+      if (treeState.canopyTips.length > 0) {
+        const randomTip = treeState.canopyTips[Math.floor(Math.random() * treeState.canopyTips.length)];
+        targetX = randomTip.x + (Math.random() - 0.5) * 28;
+        targetY = randomTip.y + (Math.random() - 0.5) * 24;
+      }
+
+      plantedSeeds.push({
+        x, y,
+        startX: x,
+        startY: y,
+        targetX,
+        targetY,
+        progress: 0,
+        speed: 0.016 + Math.random() * 0.008,
+        wobblePhase: Math.random() * Math.PI * 2,
+        color: palette.fill,
+        glow: palette.glow,
+        size: 11 + Math.random() * 4
+      });
+    }
+
+    function spawnFallingPetal(originX, originY) {
+      const palette = HEART_PALETTE[Math.floor(Math.random() * HEART_PALETTE.length)];
+      let x = originX;
+      let y = originY;
+
+      if (x === undefined || y === undefined) {
+        if (canopyHearts.length > 0 && Math.random() < 0.72) {
+          const source = canopyHearts[Math.floor(Math.random() * canopyHearts.length)];
+          x = source.homeX;
+          y = source.homeY;
+        } else {
+          x = Math.random() * width;
+          y = -20;
+        }
+      }
+
+      fallingPetals.push({
+        x,
+        y,
+        vy: 0.55 + Math.random() * 0.95,
+        vx: -0.25 + Math.random() * 0.5,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.02 + Math.random() * 0.025,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.04,
+        size: 5 + Math.random() * 5.5,
+        alpha: 0.75 + Math.random() * 0.25,
+        color: palette.fill,
+        glow: palette.glow
+      });
+    }
+
+    // =========================================================================
+    // 5. VECTOR HEART & BLOSSOM DRAWING HELPERS
+    // =========================================================================
+    function drawHeartShape(ctx, x, y, size, rotation, fillStyle, glowColor, alpha = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+
+      if (glowColor) {
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = size * 1.1;
+      }
+
+      ctx.fillStyle = fillStyle;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(0, topCurveHeight);
+      // Left lobe
+      ctx.bezierCurveTo(0, 0, -size, 0, -size, topCurveHeight);
+      ctx.bezierCurveTo(-size, size * 0.65, 0, size * 0.95, 0, size * 1.25);
+      // Right lobe
+      ctx.bezierCurveTo(0, size * 0.95, size, size * 0.65, size, topCurveHeight);
+      ctx.bezierCurveTo(size, 0, 0, 0, 0, topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBlossomFlower(ctx, x, y, radius, rotation, petalColor, alpha = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = 'rgba(255, 194, 212, 0.6)';
+      ctx.shadowBlur = 10;
+
+      for (let i = 0; i < 5; i++) {
+        ctx.rotate((Math.PI * 2) / 5);
+        ctx.fillStyle = petalColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -radius * 0.55, radius * 0.34, radius * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Warm golden stamen center
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. MAIN RENDER & ANIMATION LOOP
+    // =========================================================================
+    function render(now) {
+      treeState.windTime += 0.016;
+      const elapsed = now - treeState.growthStartTime;
+
+      // 1. Dreamy Starry Twilight Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, '#060512');
+      skyGrad.addColorStop(0.45, '#130b29');
+      skyGrad.addColorStop(0.82, '#241238');
+      skyGrad.addColorStop(1, '#12091f');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Soft celestial nebula aura behind canopy
+      const nebulaGrad = ctx.createRadialGradient(
+        width * 0.5, height * 0.44, 15,
+        width * 0.5, height * 0.44, Math.max(width, height) * 0.45
+      );
+      nebulaGrad.addColorStop(0, 'rgba(255, 64, 118, 0.14)');
+      nebulaGrad.addColorStop(0.5, 'rgba(168, 85, 247, 0.07)');
+      nebulaGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = nebulaGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Twinkling Stars
+      for (const s of stars) {
+        s.phase += s.twinkleSpeed;
+        const a = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+        ctx.fillStyle = s.isGold ? `rgba(255, 224, 138, ${a})` : `rgba(255, 255, 255, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Soft Moonlit Hill / Meadow Ground
+      const hillGrad = ctx.createLinearGradient(0, treeState.baseY - 12, 0, height);
+      hillGrad.addColorStop(0, '#180d2c');
+      hillGrad.addColorStop(1, '#080512');
+      ctx.fillStyle = hillGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, treeState.baseY + 14);
+      ctx.quadraticCurveTo(width * 0.5, treeState.baseY - 18, width, treeState.baseY + 14);
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle glowing horizon rim
+      ctx.strokeStyle = 'rgba(255, 158, 187, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, treeState.baseY + 14);
+      ctx.quadraticCurveTo(width * 0.5, treeState.baseY - 18, width, treeState.baseY + 14);
+      ctx.stroke();
+
+      // 4. Glowing Seed Pulse at Base during Initial Growth
+      if (elapsed < 1200) {
+        const seedAlpha = Math.max(0, 1 - elapsed / 1200);
+        const pulseRadius = 10 + Math.sin(elapsed * 0.015) * 4;
+        drawHeartShape(
+          ctx,
+          treeState.baseX,
+          treeState.baseY - 8,
+          pulseRadius,
+          0,
+          '#ffd166',
+          'rgba(255, 209, 102, 0.9)',
+          seedAlpha
+        );
+      }
+
+      // 5. Render Tapered Curved Trunk & Organic Branches with Wind Sway
+      const windWave = Math.sin(treeState.windTime * 1.15) * 0.7 + Math.sin(treeState.windTime * 2.3) * 0.3;
+
+      for (const b of branches) {
+        const branchElapsed = elapsed - b.delay;
+        if (branchElapsed <= 0) continue;
+
+        const tRaw = Math.min(1, branchElapsed / b.duration);
+        // Smooth easeOutCubic
+        const t = 1 - Math.pow(1 - tRaw, 3);
+
+        const swayOffset = windWave * 11 * b.swayFactor;
+        const cx = b.cx + swayOffset * 0.5;
+        const cy = b.cy;
+        const x1 = b.x1 + swayOffset;
+        const y1 = b.y1;
+
+        drawTaperedQuadraticBranch(ctx, b.x0, b.y0, cx, cy, x1, y1, b.w0, b.w1, t);
+      }
+
+      // 6. Render Lush Layered Heart Leaves & Cherry Blossoms
+      let allBloomed = true;
+      for (const h of canopyHearts) {
+        const leafElapsed = elapsed - h.delay;
+        if (leafElapsed <= 0) {
+          allBloomed = false;
+          continue;
+        }
+
+        // Elastic spring pop-in
+        const progress = Math.min(1, leafElapsed / 650);
+        if (progress < 1) allBloomed = false;
+        const easeOutBack = 1 + 2.2 * Math.pow(progress - 1, 3) + 1.5 * Math.pow(progress - 1, 2);
+        h.currentScale = Math.max(0, easeOutBack);
+
+        const swayX = windWave * 12 * h.swayFactor + Math.sin(treeState.windTime * 2.2 + h.phase) * 1.8;
+        const swayY = Math.cos(treeState.windTime * 1.8 + h.phase) * 1.4;
+        const rot = h.rotation + Math.sin(treeState.windTime * 1.7 + h.phase) * 0.08;
+
+        const drawX = h.homeX + swayX;
+        const drawY = h.homeY + swayY;
+        const drawSize = h.size * h.currentScale;
+
+        if (h.isBlossom) {
+          drawBlossomFlower(ctx, drawX, drawY, drawSize * 0.95, rot, h.color, 0.94);
+        } else {
+          drawHeartShape(ctx, drawX, drawY, drawSize, rot, h.color, h.glow, 0.92);
+        }
+      }
+
+      if (allBloomed && canopyHearts.length > 0) {
+        treeState.phase = 'bloomed';
+      }
+
+      // 7. Ambient Drifting Heart Petals
+      if (treeState.phase === 'bloomed' && fallingPetals.length < 32 && Math.random() < 0.06) {
+        spawnFallingPetal();
+      }
+
+      for (let i = fallingPetals.length - 1; i >= 0; i--) {
+        const p = fallingPetals[i];
+        p.swayPhase += p.swaySpeed;
+        p.x += p.vx + Math.sin(p.swayPhase) * 0.65 + windWave * 0.35;
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+
+        drawHeartShape(ctx, p.x, p.y, p.size, p.rotation, p.color, p.glow, p.alpha);
+
+        if (p.y > height + 25 || p.x < -40 || p.x > width + 40) {
+          fallingPetals.splice(i, 1);
+        }
+      }
+
+      // 8. Interactive Planted Heart Seeds Floating Up to Bloom on the Tree
+      for (let i = plantedSeeds.length - 1; i >= 0; i--) {
+        const seed = plantedSeeds[i];
+        seed.progress += seed.speed;
+        seed.wobblePhase += 0.1;
+
+        const ease = 1 - Math.pow(1 - Math.min(1, seed.progress), 3);
+        const curX = seed.startX + (seed.targetX - seed.startX) * ease + Math.sin(seed.wobblePhase) * 14 * (1 - ease);
+        const curY = seed.startY + (seed.targetY - seed.startY) * ease;
+
+        // Luminous trailing aura
+        drawHeartShape(ctx, curX, curY, seed.size, Math.sin(seed.wobblePhase) * 0.25, seed.color, 'rgba(255, 224, 138, 0.95)', 1);
+
+        if (seed.progress >= 1) {
+          // Permanently add a new glowing heart/blossom to the canopy!
+          canopyHearts.push({
+            homeX: seed.targetX,
+            homeY: seed.targetY,
+            size: 9 + Math.random() * 6,
+            currentScale: 0.1,
+            rotation: (Math.random() - 0.5) * 0.7,
+            color: seed.color,
+            glow: seed.glow,
+            delay: elapsed - 10,
+            swayFactor: 0.95,
+            phase: Math.random() * Math.PI * 2,
+            isBlossom: Math.random() < 0.35
+          });
+
+          // Spawn celebratory falling petals & sparkles from the newly bloomed spot
+          for (let k = 0; k < 4; k++) {
+            spawnFallingPetal(seed.targetX, seed.targetY);
+          }
+          for (let k = 0; k < 14; k++) {
+            const ang = (Math.PI * 2 * k) / 14;
+            const spd = 1 + Math.random() * 2.2;
+            burstParticles.push({
+              x: seed.targetX,
+              y: seed.targetY,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              decay: 0.025,
+              size: 2.5,
+              color: '#ffd166'
+            });
+          }
+
+          playChimeNote(783.99 + Math.random() * 260, 0.45);
+          plantedSeeds.splice(i, 1);
+        }
+      }
+
+      // 9. Sparkle Burst Particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const pt = burstParticles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= pt.decay;
+
+        if (pt.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.shadowColor = pt.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 10. Floating Golden & Rose Fireflies
+      for (const f of fireflies) {
+        f.phase += f.speed;
+        f.x += f.vx + Math.sin(f.phase * 0.7) * 0.25;
+        f.y += f.vy + Math.cos(f.phase * 0.6) * 0.2;
+
+        if (f.x < -10) f.x = width + 10;
+        if (f.x > width + 10) f.x = -10;
+        if (f.y < height * 0.15) f.y = height * 0.85;
+        if (f.y > height * 0.92) f.y = height * 0.2;
+
+        const glowAlpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(f.phase));
+        const coreColor = f.isRose ? `rgba(255, 130, 175, ${glowAlpha})` : `rgba(255, 224, 130, ${glowAlpha})`;
+        const haloColor = f.isRose ? 'rgba(255, 77, 121, 0.85)' : 'rgba(255, 209, 102, 0.85)';
+
+        ctx.save();
+        ctx.shadowColor = haloColor;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = coreColor;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    /**
+     * Draws a smooth tapered quadratic Bezier branch from (x0,y0) to (x1,y1)
+     * interpolated up to progress t in [0, 1].
+     */
+    function drawTaperedQuadraticBranch(ctx, x0, y0, cx, cy, x1, y1, w0, w1, t) {
+      const steps = Math.max(6, Math.floor(16 * t));
+      const leftPts = [];
+      const rightPts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const u = (i / steps) * t;
+        const invU = 1 - u;
+
+        // Point on quadratic Bezier
+        const px = invU * invU * x0 + 2 * invU * u * cx + u * u * x1;
+        const py = invU * invU * y0 + 2 * invU * u * cy + u * u * y1;
+
+        // Tangent derivative
+        let tx = 2 * invU * (cx - x0) + 2 * u * (x1 - cx);
+        let ty = 2 * invU * (cy - y0) + 2 * u * (y1 - cy);
+        const len = Math.hypot(tx, ty) || 1;
+        tx /= len;
+        ty /= len;
+
+        // Normal perpendicular
+        const nx = -ty;
+        const ny = tx;
+
+        const halfW = (w0 + (w1 - w0) * u) * 0.5;
+        leftPts.push({ x: px + nx * halfW, y: py + ny * halfW });
+        rightPts.push({ x: px - nx * halfW, y: py - ny * halfW });
+      }
+
+      const barkGrad = ctx.createLinearGradient(x0, y0, x1, y1);
+      barkGrad.addColorStop(0, '#381e2c');
+      barkGrad.addColorStop(0.55, '#592c3e');
+      barkGrad.addColorStop(1, '#7a3b52');
+
+      ctx.fillStyle = barkGrad;
+      ctx.beginPath();
+      ctx.moveTo(leftPts[0].x, leftPts[0].y);
+      for (let i = 1; i < leftPts.length; i++) {
+        ctx.lineTo(leftPts[i].x, leftPts[i].y);
+      }
+      for (let i = rightPts.length - 1; i >= 0; i--) {
+        ctx.lineTo(rightPts[i].x, rightPts[i].y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 7. SYNTHESIZED SOFT WIND-CHIME AUDIO (Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    let chimesEnabled = false;
+    let ambientChimeTimer = null;
+
+    // Pentatonic celestial chime frequencies (Hz)
+    const CHIME_SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChimeNote(freq, duration = 1.4) {
+      if (!chimesEnabled) return;
+      try {
+        ensureAudioContext();
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const harmonic = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        harmonic.type = 'triangle';
+        harmonic.frequency.setValueAtTime(freq * 2, now);
+
+        const harmonicGain = audioCtx.createGain();
+        harmonicGain.gain.setValueAtTime(0.012, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        harmonic.connect(harmonicGain);
+        harmonicGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        harmonic.start(now);
+        osc.stop(now + duration + 0.05);
+        harmonic.stop(now + duration + 0.05);
+      } catch (e) {
+        // Ignore audio autoplay block until next gesture
+      }
+    }
+
+    function scheduleAmbientChimes() {
+      if (!chimesEnabled) return;
+      const freq = CHIME_SCALE[Math.floor(Math.random() * CHIME_SCALE.length)];
+      playChimeNote(freq, 1.8);
+      ambientChimeTimer = setTimeout(scheduleAmbientChimes, 1600 + Math.random() * 2400);
+    }
+
+    function toggleWindChimes() {
+      chimesEnabled = !chimesEnabled;
+      const icon = document.getElementById('chimeIcon');
+      const label = document.getElementById('chimeLabel');
+
+      if (chimesEnabled) {
+        ensureAudioContext();
+        icon.textContent = '✨';
+        label.textContent = 'Chimes On';
+        playChimeNote(783.99, 1.5);
+        setTimeout(() => playChimeNote(1046.50, 1.8), 220);
+        scheduleAmbientChimes();
+      } else {
+        clearTimeout(ambientChimeTimer);
+        icon.textContent = '🎐';
+        label.textContent = 'Wind Chimes';
+      }
+    }
+
+    // =========================================================================
+    // 8. USER INTERACTIONS & DEDICATION CUSTOMIZATION
+    // =========================================================================
+    function resetAndRegrow() {
+      plantedSeeds = [];
+      fallingPetals = [];
+      burstParticles = [];
+      buildLoveTree();
+      if (chimesEnabled) {
+        playChimeNote(523.25, 1.2);
+        setTimeout(() => playChimeNote(659.25, 1.4), 160);
+        setTimeout(() => playChimeNote(783.99, 1.6), 320);
+      }
+    }
+
+    function toggleDedicationModal(forceState) {
+      const modal = document.getElementById('dedicationModal');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : modal.classList.contains('hidden');
+
+      if (shouldOpen) {
+        document.getElementById('inputRecipientName').value = document.getElementById('dedicationTitle').textContent.trim();
+        const rawQuote = document.getElementById('dedicationQuote').textContent.trim().replace(/^"|"$/g, '');
+        document.getElementById('inputRomanticQuote').value = rawQuote;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function closeDedicationModal(event) {
+      if (event.target === event.currentTarget) {
+        toggleDedicationModal(false);
+      }
+    }
+
+    function saveDedication() {
+      const nameVal = document.getElementById('inputRecipientName').value.trim();
+      const quoteVal = document.getElementById('inputRomanticQuote').value.trim();
+
+      if (nameVal) {
+        document.getElementById('dedicationTitle').textContent = nameVal;
+      }
+      if (quoteVal) {
+        document.getElementById('dedicationQuote').textContent = `"${quoteVal.replace(/^"|"$/g, '')}"`;
+      }
+
+      toggleDedicationModal(false);
+
+      // Plant a celebratory cluster of 3 heart seeds across the tree
+      plantHeartSeed(width * 0.35, height * 0.75);
+      setTimeout(() => plantHeartSeed(width * 0.5, height * 0.72), 180);
+      setTimeout(() => plantHeartSeed(width * 0.65, height * 0.75), 360);
+    }
+
+    // Pointer / Touch Canvas Tap to Plant Glowing Heart Seeds
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      plantHeartSeed(x, y);
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Bootstrap on window load
+    window.onload = function () {
+      resizeCanvas();
+      buildLoveTree();
+      requestAnimationFrame(render);
+    };
+  </script>
+</body>
+</html>
